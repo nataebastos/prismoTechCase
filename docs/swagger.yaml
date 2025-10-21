@@ -1,0 +1,176 @@
+basePath: /
+definitions:
+  dto.AccountCreateRequestDTO:
+    properties:
+      document_number:
+        type: string
+    type: object
+  dto.AccountCreateResponseDTO:
+    properties:
+      account_id:
+        type: integer
+      document_number:
+        type: string
+    type: object
+  dto.AccountGetResponseDTO:
+    properties:
+      account_id:
+        type: integer
+      document_number:
+        type: string
+    type: object
+  dto.TransactionCreateRequestDTO:
+    properties:
+      account_id:
+        type: integer
+      amount:
+        type: number
+      operation_type_id:
+        allOf:
+        - $ref: '#/definitions/model.OperationType'
+        enum:
+        - 1
+        - 2
+        - 3
+        - 4
+    required:
+    - account_id
+    - amount
+    - operation_type_id
+    type: object
+  dto.TransactionCreateResponseDTO:
+    properties:
+      account_id:
+        type: integer
+      amount:
+        type: number
+      event_date:
+        type: string
+      operation_type_id:
+        $ref: '#/definitions/model.OperationType'
+      transaction_id:
+        type: integer
+    type: object
+  handler.HttpError:
+    properties:
+      error:
+        type: string
+      fields:
+        additionalProperties:
+          type: string
+        type: object
+    type: object
+  model.OperationType:
+    enum:
+    - 1
+    - 2
+    - 3
+    - 4
+    format: int32
+    type: integer
+    x-enum-varnames:
+    - NormalOperationType
+    - InstallmentsOperationType
+    - WithdrawalOperationType
+    - CreditVoucherOperationType
+host: localhost:8080
+info:
+  contact: {}
+  description: API for managing accounts and transactions
+  license:
+    name: GNU General Public License v3.0
+    url: https://github.com/nataneb32/prismoTechCase/blob/main/LICENSE
+  title: Prismo Tech Case API
+  version: "1.0"
+paths:
+  /accounts:
+    post:
+      consumes:
+      - application/json
+      description: Create an account
+      parameters:
+      - description: Account
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AccountCreateRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountCreateResponseDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.HttpError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.HttpError'
+      summary: Create an account
+      tags:
+      - accounts
+  /accounts/{accountId}:
+    get:
+      consumes:
+      - application/json
+      description: Get an account
+      parameters:
+      - description: Account ID
+        format: int64
+        in: path
+        name: accountId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AccountGetResponseDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.HttpError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.HttpError'
+      summary: Get an account
+      tags:
+      - accounts
+  /transactions:
+    post:
+      consumes:
+      - application/json
+      description: Process a transaction
+      parameters:
+      - description: Transaction
+        in: body
+        name: transaction
+        required: true
+        schema:
+          $ref: '#/definitions/dto.TransactionCreateRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TransactionCreateResponseDTO'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.HttpError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.HttpError'
+      summary: Process a transaction
+      tags:
+      - transactions
+swagger: "2.0"
