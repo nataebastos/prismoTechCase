@@ -15,9 +15,9 @@ The project is configured to run with Docker Compose. So you must have Docker an
 make up
 ```
 
-After the project is up and running you can access the Swagger UI at http://localhost:8080/swagger/index.html
+After the project is up and running you can access the Swagger UI at [http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html)
 
-There is also a Jaeger UI at http://localhost:16686/
+There is also a Jaeger UI at [http://localhost:16686](http://localhost:16686)
 
 
 # Development
@@ -50,10 +50,3 @@ To run tests you must have Docker installed on your machine.
 make integration-test
 ```
 
-## How to run load tests
-
-To run load tests you must have Docker installed on your machine.
-
-```bash
-make load-test
-```
