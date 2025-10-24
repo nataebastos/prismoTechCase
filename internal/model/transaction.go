@@ -22,4 +22,5 @@ type Transaction struct {
 	OperationTypeID OperationType   `json:"operation_type_id"`
 	Amount          decimal.Decimal `json:"amount"`
 	EventDate       time.Time       `json:"event_date"`
+	Balance         decimal.Decimal `json:"balance"`
 }

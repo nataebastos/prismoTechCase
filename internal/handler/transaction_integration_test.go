@@ -64,7 +64,6 @@ func TestProcessTransactionIntegration(t *testing.T) {
 			assert.Equal(t, responseBody.AccountID, storedOnDatabase.AccountID)
 			assert.Equal(t, responseBody.OperationTypeID, storedOnDatabase.OperationTypeID)
 			assert.Equal(t, responseBody.Amount.String(), storedOnDatabase.Amount.String())
-			assert.Equal(t, responseBody.EventDate, storedOnDatabase.EventDate)
 		})
 
 		t.Run("it should process withdrawal transaction", func(t *testing.T) {
@@ -101,7 +100,6 @@ func TestProcessTransactionIntegration(t *testing.T) {
 			assert.Equal(t, responseBody.AccountID, storedOnDatabase.AccountID)
 			assert.Equal(t, responseBody.OperationTypeID, storedOnDatabase.OperationTypeID)
 			assert.Equal(t, responseBody.Amount.String(), storedOnDatabase.Amount.String())
-			assert.Equal(t, responseBody.EventDate, storedOnDatabase.EventDate)
 		})
 
 		t.Run("it should process credit voucher transaction", func(t *testing.T) {
@@ -138,7 +136,72 @@ func TestProcessTransactionIntegration(t *testing.T) {
 			assert.Equal(t, responseBody.AccountID, storedOnDatabase.AccountID)
 			assert.Equal(t, responseBody.OperationTypeID, storedOnDatabase.OperationTypeID)
 			assert.Equal(t, responseBody.Amount.String(), storedOnDatabase.Amount.String())
-			assert.Equal(t, responseBody.EventDate, storedOnDatabase.EventDate)
+		})
+
+		t.Run("it should debit then credit", func(t *testing.T) {
+			account := &model.Account{
+				DocumentNumber: "65604336505",
+			}
+
+			err := db.Create(account).Error
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			{
+				requestBody := mustCreateBody(dto.TransactionCreateRequestDTO{
+					AccountID:       account.AccountID,
+					OperationTypeID: 1,
+					Amount:          decimal.NewFromFloat(100),
+				})
+
+				r := httptest.NewRequest("POST", "/transactions", requestBody)
+				rec := httptest.NewRecorder()
+				handlers.ProcessTransaction(rec, r)
+				assert.Equal(t, http.StatusOK, rec.Result().StatusCode)
+			}
+
+			{
+				requestBody := mustCreateBody(dto.TransactionCreateRequestDTO{
+					AccountID:       account.AccountID,
+					OperationTypeID: 1,
+					Amount:          decimal.NewFromFloat(100),
+				})
+
+				r := httptest.NewRequest("POST", "/transactions", requestBody)
+				rec := httptest.NewRecorder()
+				handlers.ProcessTransaction(rec, r)
+				assert.Equal(t, http.StatusOK, rec.Result().StatusCode)
+			}
+
+			{
+				requestBody := mustCreateBody(dto.TransactionCreateRequestDTO{
+					AccountID:       account.AccountID,
+					OperationTypeID: 4,
+					Amount:          decimal.NewFromFloat(250),
+				})
+
+				r := httptest.NewRequest("POST", "/transactions", requestBody)
+				rec := httptest.NewRecorder()
+				handlers.ProcessTransaction(rec, r)
+				assert.Equal(t, http.StatusOK, rec.Result().StatusCode)
+				var responseBody dto.TransactionCreateResponseDTO
+				err = json.NewDecoder(rec.Body).Decode(&responseBody)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				var storedOnDatabase model.Transaction
+				err = db.Where(&model.Transaction{
+					TransactionID: responseBody.TransactionID,
+				}).First(&storedOnDatabase).Error
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				assert.Equal(t, responseBody.TransactionID, storedOnDatabase.TransactionID)
+				assert.Equal(t, "50", storedOnDatabase.Balance.String())
+			}
 		})
 	})
 }

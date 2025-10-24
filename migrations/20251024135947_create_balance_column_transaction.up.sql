@@ -1,0 +1,1 @@
+ALTER TABLE transactions ADD COLUMN balance NUMERIC(20, 2) NOT NULL DEFAULT 0;
